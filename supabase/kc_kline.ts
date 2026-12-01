@@ -1,12 +1,12 @@
 // Deep Bot XF-01: KuCoin vadeli GÜNLÜK mum indirici (2020-11-01 → 2024-12-31). Yalnız saklanır; DEV ön kaydı dışında OKUNMAZ.
-// GET ?k=<okuma>&is=kos → deepbot.kc_kline_is kuyruğunu ~135 sn işler (400 günlük pencereler, 429'da bekler).
+// GET ?k=<okuma>&is=kos → deepbot.kc_kline_is kuyruğunu ~135 sn işler (199 günlük pencereler, 429'da bekler).
 import postgres from 'npm:postgres@3.4.5';
 const sql = postgres(Deno.env.get('SUPABASE_DB_URL')!, { prepare: false, max: 3 });
 const esit = (a: string, b: string) => a.length === b.length && [...a].every((c, i) => c === b[i]);
 declare const EdgeRuntime: { waitUntil(p: Promise<unknown>): void };
 const uyu = (ms: number) => new Promise((r) => setTimeout(r, ms));
 const SON = 1735689600000; // 2025-01-01
-const PEN = 400 * 86_400_000;
+const PEN = 199 * 86_400_000; // KuCoin tek istekte en fazla 200 mum döndürür (01.12 doğrulandı)
 async function adim(x: { kc_sembol: string; imlec: string }) {
   const bas = Number(x.imlec), bit = Math.min(bas + PEN, SON);
   const r = await fetch(`https://api-futures.kucoin.com/api/v1/kline/query?symbol=${x.kc_sembol}&granularity=1440&from=${bas}&to=${bit}`);
